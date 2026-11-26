@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-RDBMS Expert System Architecture Blueprint</title>
+<style>
+  :root {
+    --bg-body: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --bg-code: #0f172a;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --border: #e2e8f0;
+    --badge-blocker: #dc2626;
+    --badge-warn: #d97706;
+    --badge-opt: #059669;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.65;
+  }
+
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Sidebar Navigation */
+  aside.sidebar {
+    width: 280px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 1.75rem 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 0.25rem 0;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin: 0 0 1.5rem 0;
+  }
+
+  .nav-group {
+    margin-bottom: 1.25rem;
+  }
+
+  .nav-group-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+    padding-left: 0.5rem;
+  }
+
+  .nav-link {
+    display: block;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: 6px;
+    margin-bottom: 0.15rem;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .nav-link:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Main Content */
+  main.content {
+    flex: 1;
+    max-width: 1040px;
+    padding: 2.5rem 3rem 4rem 3rem;
+  }
+
+  header.doc-header {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2.25rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  .doc-tag {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-size: 1.85rem;
+    line-height: 1.25;
+    margin: 0 0 0.75rem 0;
+    letter-spacing: -0.02em;
+  }
+
+  .lead {
+    font-size: 1.02rem;
+    color: var(--text-secondary);
+    margin: 0 0 1.25rem 0;
+  }
+
+  .engine-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pill {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.7rem;
+    border-radius: 6px;
+  }
+
+  section.part {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    margin: 0 0 1rem 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  h3 {
+    font-size: 1.08rem;
+    margin: 1.5rem 0 0.6rem 0;
+    color: var(--text-primary);
+  }
+
+  p {
+    margin: 0 0 1rem 0;
+    color: var(--text-secondary);
+  }
+
+  ul, ol {
+    margin: 0 0 1.25rem 0;
+    padding-left: 1.4rem;
+    color: var(--text-secondary);
+  }
+
+  li {
+    margin-bottom: 0.5rem;
+  }
+
+  li strong {
+    color: var(--text-primary);
+  }
+
+  code.inline {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.85em;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 0.12rem 0.38rem;
+    border-radius: 4px;
+    color: #0f172a;
+  }
+
+  /* Comparison Table */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1.25rem 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    text-align: left;
+  }
+
+  th {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    font-weight: 700;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Code Blocks & Self-Contained Interactive Toolbar */
+  .code-card {
+    margin: 1.25rem 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+    background: var(--bg-code);
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid #334155;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .code-title {
+    font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+
+  .code-lang-badge {
+    background: #334155;
+    color: #93c5fd;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    margin-left: 0.5rem;
+  }
+
+  .code-actions {
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  .btn-code {
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-code:hover {
+    background: #475569;
+  }
+
+  pre {
+    margin: 0;
+    padding: 1.15rem 1.25rem;
+    overflow-x: auto;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #f8fafc;
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  pre.wrapped {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Syntax Highlight Tokens */
+  .tok-kw { color: #93c5fd; font-weight: 600; }
+  .tok-str { color: #86efac; }
+  .tok-num { color: #fca5a5; }
+  .tok-com { color: #94a3b8; font-style: italic; }
+  .tok-key { color: #7dd3fc; }
+  .tok-type { color: #fcd34d; }
+
+  /* Questionnaire Cards */
+  .q-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .q-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .q-box h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.98rem;
+    color: var(--text-primary);
+  }
+
+  .q-box ol {
+    margin-bottom: 0;
+  }
+
+  .callout {
+    background: var(--accent-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    color: #1e3a8a;
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      flex-direction: column;
+    }
+    aside.sidebar {
+      width: 100%;
+      height: auto;
+      position: static;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    main.content {
+      padding: 1.5rem;
+    }
+  }
+
+  @media print {
+    aside.sidebar, .code-actions {
+      display: none !important;
+    }
+    body {
+      background: #ffffff;
+    }
+    main.content {
+      max-width: 100%;
+      padding: 0;
+    }
+    section.part, header.doc-header {
+      box-shadow: none;
+      border: 1px solid #cbd5e1;
+      break-inside: avoid;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-top: 1px solid #cbd5e1;
+    }
+    .code-card {
+      border: 1px solid #94a3b8;
+    }
+    .code-header {
+      background: #e2e8f0 !important;
+    }
+    .code-title {
+      color: #0f172a !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand-title">RDBMS Architect Expert System</div>
+    <div class="brand-sub">Internal Engineering Blueprint</div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Part I: Conceptual Design</div>
+      <a class="nav-link" href="#reasoning">1. Core Reasoning Paradigms</a>
+      <a class="nav-link" href="#knowledge">2. The Knowledge Base</a>
+      <a class="nav-link" href="#modules">3. Functional Modules</a>
+      <a class="nav-link" href="#ux-neuro">4. Human-in-the-Loop &amp; Neuro-Symbolic</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Part II: Multi-RDBMS Target</div>
+      <a class="nav-link" href="#pipeline">5. 4-Layer Architecture Pipeline</a>
+      <a class="nav-link" href="#matrix">6. 5-Engine Knowledge Matrix</a>
+      <a class="nav-link" href="#heuristics">7. Engine Anti-Patterns &amp; Stack</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Part III: Implementation Artifacts</div>
+      <a class="nav-link" href="#canonical-json">8. Canonical JSON Schema (IR)</a>
+      <a class="nav-link" href="#python-rules">9. Deterministic Rule Engine (Python)</a>
+      <a class="nav-link" href="#sql-transpilation">10. Multi-Engine DDL Output (SQL)</a>
+      <a class="nav-link" href="#questionnaire">11. Developer Elicitation Questionnaire</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="doc-header">
+      <span class="doc-tag">Standalone Architecture Reference</span>
+      <h1>Expert System Blueprint for Multi-RDBMS Implementation</h1>
+      <p class="lead">
+        A hybrid neuro-symbolic, rule-based, and constraint-solving expert system designed to assist engineers in architecting production schemas, indexing strategies, and high-availability topologies across five enterprise relational database engines.
+      </p>
+      <div class="engine-pills">
+        <span class="pill">IBM Db2</span>
+        <span class="pill">PostgreSQL</span>
+        <span class="pill">MySQL (InnoDB)</span>
+        <span class="pill">Oracle Database</span>
+        <span class="pill">Microsoft SQL Server</span>
+      </div>
+    </header>
+
+    <!-- PART I -->
+    <section class="part" id="reasoning">
+      <h2>1. Core Reasoning Paradigms (The "Brain")</h2>
+      <p>
+        Database architecture requires balancing strict mathematical rules (normalization) against real-world performance trade-offs (denormalization, hardware limits, and query patterns). To mimic a Principal Database Architect, the system integrates three reasoning engines:
+      </p>
+      <ul>
+        <li><strong>Rule-Based Inference Engine (Forward &amp; Backward Chaining):</strong> Handles deterministic database theory. It applies strict rules for functional dependencies, normalization (1NF through BCNF), referential integrity, and ACID compliance.</li>
+        <li><strong>Case-Based Reasoning (CBR):</strong> Stores historical database schemas, workload profiles, and post-mortem scaling bottlenecks. When a user inputs a new project (e.g., multi-tenant SaaS for healthcare), the engine retrieves similar past architectures and adapts their solutions.</li>
+        <li><strong>Constraint Satisfaction &amp; Optimization Solver:</strong> Evaluates trade-offs such as read speed versus write speed, or storage cost versus latency. Takes hard boundaries (budget tier, SLA latency, GDPR/HIPAA compliance) and optimizes schema and hardware configurations to fit.</li>
+      </ul>
+    </section>
+
+    <section class="part" id="knowledge">
+      <h2>2. The Knowledge Base (The "Memory")</h2>
+      <ul>
+        <li><strong>Static Domain Knowledge:</strong> Relational algebra, dimensional and transactional data modeling patterns (Star/Snowflake schemas, Entity-Attribute-Value, adjacency lists), engine-specific storage internals, and security frameworks (encryption at rest, row-level security, PII masking).</li>
+        <li><strong>Heuristic &amp; Empirical Knowledge (Rules of Thumb):</strong> Operational thresholds distilled from senior DBAs, such as partitioning tables exceeding 100 million rows by primary date keys or flagging over-indexing on high-IOPS write tables.</li>
+      </ul>
+    </section>
+
+    <section class="part" id="modules">
+      <h2>3. Essential Functional Modules</h2>
+      <ul>
+        <li><strong>Workload &amp; Requirements Elicitor:</strong> Translates vague business goals into concrete metrics including Read/Write ratios, peak concurrent connections, annual data growth rates, and RPO/RTO targets.</li>
+        <li><strong>Automated Schema &amp; Normalization Analyzer:</strong> Mathematically verifies normal forms from raw ER definitions and recommends strategic denormalization tailored to anticipated query patterns.</li>
+        <li><strong>Indexing &amp; Partitioning Advisor:</strong> Simulates query execution plans (<code class="inline">EXPLAIN</code>) prior to deployment, recommending composite indexes, covering indexes, and partitioning keys based on <code class="inline">WHERE</code>, <code class="inline">JOIN</code>, and <code class="inline">ORDER BY</code> clauses.</li>
+        <li><strong>Infrastructure &amp; Topology Recommender:</strong> Maps logical schemas to physical compute, advising on CPU-to-RAM ratios for buffer pool sizing, storage IOPS, read-replica topologies, and connection pooling (e.g., PgBouncer).</li>
+      </ul>
+    </section>
+
+    <section class="part" id="ux-neuro">
+      <h2>4. Human-in-the-Loop Explainability &amp; Neuro-Symbolic Integration</h2>
+      <ul>
+        <li><strong>Trade-Off Visualizers:</strong> Presents quantified architectural alternatives (e.g., Option A reduces storage footprint by 40%, while Option B lowers p99 read latency by 15ms).</li>
+        <li><strong>Justification Engine ("Why?" Traceability):</strong> Explains the mechanical reasoning behind every recommendation, such as selecting <code class="inline">UUIDv7</code> over <code class="inline">UUIDv4</code> to eliminate B-tree page splits during sequential inserts.</li>
+        <li><strong>"What-If" Simulation Sandbox:</strong> Lets architects stress-test projections by doubling row counts or shifting read/write ratios to identify where the proposed design breaks first.</li>
+        <li><strong>Neuro-Symbolic Split:</strong> An LLM handles natural language ingestion and final DDL/documentation formatting, while a deterministic symbolic layer executes all schema math, constraint solving, and engine guardrails without hallucination.</li>
+      </ul>
+    </section>
+
+    <!-- PART II -->
+    <section class="part" id="pipeline">
+      <h2>5. Internal Multi-RDBMS 4-Layer Pipeline</h2>
+      <p>
+        To support IBM Db2, PostgreSQL, MySQL, Oracle, and SQL Server without maintaining five disconnected tools, separate universal logical architecture from engine-specific physical implementation:
+      </p>
+      <ol>
+        <li><strong>Ingestion &amp; Elicitation Layer (Neuro-Symbolic):</strong> Parses PRDs, user stories, or rough SQL sketches into a structured JSON specification.</li>
+        <li><strong>Canonical Intermediate Representation (IR):</strong> An engine-agnostic graph storing abstract entities, attributes, cardinalities, access patterns, and SLAs.</li>
+        <li><strong>Multi-Engine Rule &amp; Cost Matrix:</strong> Evaluates the IR against universal relational theory and engine-specific physical/licensing rules.</li>
+        <li><strong>DDL &amp; Infrastructure Transpiler:</strong> Compiles the validated IR into engine-specific DDL scripts, index definitions, partitioning syntax, and configuration baselines (<code class="inline">postgresql.conf</code>, <code class="inline">my.cnf</code>, <code class="inline">db2set</code>).</li>
+      </ol>
+    </section>
+
+    <section class="part" id="matrix">
+      <h2>6. Multi-RDBMS Knowledge Base Matrix</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Architectural Concern</th>
+              <th>PostgreSQL</th>
+              <th>MySQL (InnoDB)</th>
+              <th>Oracle Database</th>
+              <th>SQL Server</th>
+              <th>IBM Db2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Primary Key &amp; Storage</strong></td>
+              <td>Heap-organized; PK is a separate B-tree index.</td>
+              <td>Index-organized (Clustered); PK <em>is</em> the table.</td>
+              <td>Heap-organized (default); IOT available.</td>
+              <td>Clustered index by default; Heap optional.</td>
+              <td>Heap-organized; Multidimensional Clustering (MDC) available.</td>
+            </tr>
+            <tr>
+              <td><strong>Concurrency (MVCC)</strong></td>
+              <td>Tuple versioning in heap; requires <code class="inline">VACUUM</code>.</td>
+              <td>Undo log segments; clean read views.</td>
+              <td>Undo tablespaces; multi-version read consistency.</td>
+              <td>Locking by default; RCSI (Row Versioning) optional.</td>
+              <td>Lock-based with Currently Committed (CC) semantics.</td>
+            </tr>
+            <tr>
+              <td><strong>Partitioning</strong></td>
+              <td>Declarative (Range, List, Hash); partition pruning.</td>
+              <td>Range, List, Hash, Key; strict unique key rules.</td>
+              <td>Mature (Interval, Reference, Composite); paid option.</td>
+              <td>Range partitioning via Partition Functions/Schemes.</td>
+              <td>Range partitioning + Database Partitioning Feature (DPF).</td>
+            </tr>
+            <tr>
+              <td><strong>High Availability</strong></td>
+              <td>Streaming Replication, Patroni, Logical Rep.</td>
+              <td>Group Replication, InnoDB Cluster, Binlog.</td>
+              <td>Data Guard, Real Application Clusters (RAC).</td>
+              <td>Always On Availability Groups (AG), Failover Cluster.</td>
+              <td>HADR (High Availability Disaster Recovery), pureScale.</td>
+            </tr>
+            <tr>
+              <td><strong>Licensing Impact</strong></td>
+              <td>Open Source (Zero license cost).</td>
+              <td>Open Source / Commercial Enterprise.</td>
+              <td>Per-core licensing; feature-gated (Partitioning, RAC).</td>
+              <td>Core-based; Enterprise vs. Standard feature caps.</td>
+              <td>VPC/PVU licensing; edition-gated features.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="part" id="heuristics">
+      <h2>7. Engine Anti-Patterns &amp; Recommended Build Stack</h2>
+      <ul>
+        <li><strong>Clustered Index Penalties (MySQL &amp; SQL Server):</strong> Flag <code class="inline">UUIDv4</code> primary keys on tables exceeding 500–1,000 inserts/sec; enforce sequential keys (<code class="inline">UUIDv7</code>, <code class="inline">BIGINT IDENTITY</code>, or <code class="inline">NEWSEQUENTIALID()</code>) to prevent page splits and secondary index bloat.</li>
+        <li><strong>MVCC Bloat &amp; Vacuuming (PostgreSQL):</strong> Lower <code class="inline">autovacuum_vacuum_scale_factor</code> and set <code class="inline">fillfactor=70</code> on update-heavy tables to enable Heap-Only Tuple (HOT) updates.</li>
+        <li><strong>Commercial Licensing Guardrails (Oracle, SQL Server, Db2):</strong> Block enterprise-only features like Oracle Partitioning or RAC when budget constraints are restricted, proposing application-level sharding or read replicas instead.</li>
+        <li><strong>Recommended Tech Stack:</strong> Python with <code class="inline">NetworkX</code> and <code class="inline">Z3</code>/<code class="inline">OR-Tools</code> for graph and constraint solving, <code class="inline">SQLGlot</code> for multi-dialect SQL AST transpilation across all 5 engines, and <code class="inline">JSON-Logic</code> / Python rules for version-controlled DBA guardrails.</li>
+      </ul>
+    </section>
+
+    <!-- PART III -->
+    <section class="part" id="canonical-json">
+      <h2>8. Canonical JSON Schema (Intermediate Representation)</h2>
+      <p>
+        This JSON Schema (Draft-07) serves as the engine-agnostic contract between the LLM ingestion layer, the deterministic rule evaluator, and the SQLGlot DDL transpiler.
+      </p>
+
+      <div class="code-card">
+        <div class="code-header">
+          <div>
+            <span class="code-title">canonical_rdbms_ir.schema.json</span>
+            <span class="code-lang-badge">JSON Schema</span>
+          </div>
+          <div class="code-actions">
+            <button class="btn-code" onclick="toggleWrap('code-json', this)">Wrap Lines</button>
+            <button class="btn-code" onclick="copyCode('code-json', this)">Copy JSON</button>
+          </div>
+        </div>
+        <pre id="code-json" data-lang="json">{
+  &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;,
+  &quot;title&quot;: &quot;CanonicalRDBMSArchitectureIR&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;project_metadata&quot;, &quot;constraints&quot;, &quot;entities&quot;, &quot;access_patterns&quot;],
+  &quot;properties&quot;: {
+    &quot;project_metadata&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;required&quot;: [&quot;system_name&quot;, &quot;target_engines&quot;, &quot;compliance_tags&quot;],
+      &quot;properties&quot;: {
+        &quot;system_name&quot;: { &quot;type&quot;: &quot;string&quot; },
+        &quot;target_engines&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: { &quot;enum&quot;: [&quot;postgresql&quot;, &quot;mysql&quot;, &quot;oracle&quot;, &quot;sqlserver&quot;, &quot;db2&quot;] }
+        },
+        &quot;compliance_tags&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: { &quot;enum&quot;: [&quot;GDPR&quot;, &quot;HIPAA&quot;, &quot;PCI-DSS&quot;, &quot;SOX&quot;, &quot;NONE&quot;] }
+        }
+      }
+    },
+    &quot;constraints&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;required&quot;: [&quot;budget_tier&quot;, &quot;rpo_seconds&quot;, &quot;rto_seconds&quot;, &quot;peak_connections&quot;],
+      &quot;properties&quot;: {
+        &quot;budget_tier&quot;: { &quot;enum&quot;: [&quot;open_source_only&quot;, &quot;standard_commercial&quot;, &quot;enterprise_unlimited&quot;] },
+        &quot;rpo_seconds&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;description&quot;: &quot;Max acceptable data loss in seconds&quot; },
+        &quot;rto_seconds&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;description&quot;: &quot;Max acceptable downtime in seconds&quot; },
+        &quot;peak_connections&quot;: { &quot;type&quot;: &quot;integer&quot; },
+        &quot;read_write_ratio&quot;: { &quot;type&quot;: &quot;number&quot;, &quot;description&quot;: &quot;Percentage of reads (0.0 to 1.0)&quot; }
+      }
+    },
+    &quot;entities&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [&quot;name&quot;, &quot;estimated_rows_year_1&quot;, &quot;growth_rate_yoy&quot;, &quot;write_tps_peak&quot;, &quot;columns&quot;],
+        &quot;properties&quot;: {
+          &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; },
+          &quot;estimated_rows_year_1&quot;: { &quot;type&quot;: &quot;integer&quot; },
+          &quot;growth_rate_yoy&quot;: { &quot;type&quot;: &quot;number&quot;, &quot;description&quot;: &quot;Multiplier, e.g., 1.5 for 50% growth&quot; },
+          &quot;write_tps_peak&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;description&quot;: &quot;Peak inserts/updates per second&quot; },
+          &quot;update_frequency&quot;: { &quot;enum&quot;: [&quot;immutable_append&quot;, &quot;low&quot;, &quot;high_hot_rows&quot;] },
+          &quot;columns&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;required&quot;: [&quot;name&quot;, &quot;canonical_type&quot;, &quot;nullable&quot;, &quot;is_pk&quot;],
+              &quot;properties&quot;: {
+                &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; },
+                &quot;canonical_type&quot;: {
+                  &quot;enum&quot;: [&quot;INT32&quot;, &quot;INT64&quot;, &quot;DECIMAL&quot;, &quot;STRING_FIXED&quot;, &quot;STRING_VAR&quot;, &quot;TEXT_LARGE&quot;, &quot;BOOLEAN&quot;, &quot;TIMESTAMP_TZ&quot;, &quot;UUID_V4&quot;, &quot;UUID_V7&quot;, &quot;JSON_DOC&quot;, &quot;BINARY&quot;]
+                },
+                &quot;length&quot;: { &quot;type&quot;: &quot;integer&quot; },
+                &quot;precision&quot;: { &quot;type&quot;: &quot;integer&quot; },
+                &quot;scale&quot;: { &quot;type&quot;: &quot;integer&quot; },
+                &quot;nullable&quot;: { &quot;type&quot;: &quot;boolean&quot; },
+                &quot;is_pk&quot;: { &quot;type&quot;: &quot;boolean&quot; },
+                &quot;is_pii&quot;: { &quot;type&quot;: &quot;boolean&quot; },
+                &quot;cardinality_estimate&quot;: { &quot;enum&quot;: [&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;, &quot;unique&quot;] }
+              }
+            }
+          },
+          &quot;relationships&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;target_entity&quot;: { &quot;type&quot;: &quot;string&quot; },
+                &quot;type&quot;: { &quot;enum&quot;: [&quot;1:1&quot;, &quot;1:N&quot;, &quot;M:N&quot;] },
+                &quot;on_delete&quot;: { &quot;enum&quot;: [&quot;CASCADE&quot;, &quot;RESTRICT&quot;, &quot;SET_NULL&quot;] }
+              }
+            }
+          }
+        }
+      }
+    },
+    &quot;access_patterns&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [&quot;query_id&quot;, &quot;type&quot;, &quot;target_entity&quot;, &quot;qps_peak&quot;, &quot;sla_latency_ms&quot;],
+        &quot;properties&quot;: {
+          &quot;query_id&quot;: { &quot;type&quot;: &quot;string&quot; },
+          &quot;type&quot;: { &quot;enum&quot;: [&quot;POINT_LOOKUP&quot;, &quot;RANGE_SCAN&quot;, &quot;AGGREGATION&quot;, &quot;FULL_TEXT&quot;, &quot;BATCH_WRITE&quot;] },
+          &quot;target_entity&quot;: { &quot;type&quot;: &quot;string&quot; },
+          &quot;filter_columns&quot;: { &quot;type&quot;: &quot;array&quot;, &quot;items&quot;: { &quot;type&quot;: &quot;string&quot; } },
+          &quot;sort_columns&quot;: { &quot;type&quot;: &quot;array&quot;, &quot;items&quot;: { &quot;type&quot;: &quot;string&quot; } },
+          &quot;qps_peak&quot;: { &quot;type&quot;: &quot;integer&quot; },
+          &quot;sla_latency_ms&quot;: { &quot;type&quot;: &quot;integer&quot; }
+        }
+      }
+    }
+  }
+}</pre>
+      </div>
+    </section>
+
+    <section class="part" id="python-rules">
+      <h2>9. Starter Deterministic Rule Engine (Python)</h2>
+      <p>
+        A self-contained rule evaluator that inspects the Canonical IR and emits <code class="inline">BLOCKER</code>, <code class="inline">WARNING</code>, and <code class="inline">OPTIMIZATION</code> findings tailored to PostgreSQL, MySQL, Oracle, SQL Server, and IBM Db2.
+      </p>
+
+      <div class="code-card">
+        <div class="code-header">
+          <div>
+            <span class="code-title">architecture_rule_engine.py</span>
+            <span class="code-lang-badge">Python 3</span>
+          </div>
+          <div class="code-actions">
+            <button class="btn-code" onclick="toggleWrap('code-python', this)">Wrap Lines</button>
+            <button class="btn-code" onclick="copyCode('code-python', this)">Copy Python</button>
+          </div>
+        </div>
+        <pre id="code-python" data-lang="python">from typing import List, Dict, Any
+
+class Finding:
+    def __init__(self, severity: str, engine: str, entity: str, rule_id: str, message: str, remediation: str):
+        self.severity = severity  # BLOCKER, WARNING, OPTIMIZATION
+        self.engine = engine
+        self.entity = entity
+        self.rule_id = rule_id
+        self.message = message
+        self.remediation = remediation
+
+def evaluate_architecture(ir: Dict[str, Any]) -&gt; List[Finding]:
+    findings = []
+    engines = ir[&quot;project_metadata&quot;][&quot;target_engines&quot;]
+    budget = ir[&quot;constraints&quot;][&quot;budget_tier&quot;]
+    peak_conns = ir[&quot;constraints&quot;][&quot;peak_connections&quot;]
+
+    # Rule 1: Connection Pooling Check (Engine-Specific Process vs. Thread Overhead)
+    if &quot;postgresql&quot; in engines and peak_conns &gt; 200:
+        findings.append(Finding(
+            severity=&quot;WARNING&quot;, engine=&quot;postgresql&quot;, entity=&quot;GLOBAL&quot;, rule_id=&quot;PG-CONN-01&quot;,
+            message=f&quot;Peak connections ({peak_conns}) exceed safe direct-connection thresholds for PostgreSQL&#x27;s process-per-connection model.&quot;,
+            remediation=&quot;Deploy PgBouncer or Pgpool-II in transaction pooling mode to cap active backend processes.&quot;
+        ))
+
+    for entity in ir[&quot;entities&quot;]:
+        name = entity[&quot;name&quot;]
+        rows_y1 = entity[&quot;estimated_rows_year_1&quot;]
+        write_tps = entity[&quot;write_tps_peak&quot;]
+        pk_cols = [c for c in entity[&quot;columns&quot;] if c[&quot;is_pk&quot;]]
+
+        # Rule 2: Clustered Index Fragmentation (MySQL InnoDB &amp; SQL Server)
+        for eng in [&quot;mysql&quot;, &quot;sqlserver&quot;]:
+            if eng in engines and any(c[&quot;canonical_type&quot;] == &quot;UUID_V4&quot; for c in pk_cols) and write_tps &gt; 500:
+                findings.append(Finding(
+                    severity=&quot;BLOCKER&quot;, engine=eng, entity=name, rule_id=&quot;CLUST-UUID-01&quot;,
+                    message=f&quot;Random UUID_V4 Primary Key on high-write table ({write_tps} TPS) will cause severe clustered index page splits and B-tree fragmentation.&quot;,
+                    remediation=&quot;Switch PK canonical_type to UUID_V7 (time-ordered) or INT64 auto-increment/identity.&quot;
+                ))
+
+        # Rule 3: PostgreSQL MVCC Write Amplification &amp; HOT Updates
+        if &quot;postgresql&quot; in engines and entity[&quot;update_frequency&quot;] == &quot;high_hot_rows&quot;:
+            findings.append(Finding(
+                severity=&quot;OPTIMIZATION&quot;, engine=&quot;postgresql&quot;, entity=name, rule_id=&quot;PG-MVCC-02&quot;,
+                message=&quot;High update frequency on existing rows causes dead tuple bloat in PostgreSQL&#x27;s heap storage.&quot;,
+                remediation=&quot;Set table fillfactor=70 to enable Heap-Only Tuple (HOT) updates and lower autovacuum_vacuum_scale_factor to 0.05.&quot;
+            ))
+
+        # Rule 4: Commercial Partitioning Licensing Guardrail (Oracle &amp; SQL Server)
+        if rows_y1 &gt; 100_000_000:
+            if &quot;oracle&quot; in engines and budget != &quot;enterprise_unlimited&quot;:
+                findings.append(Finding(
+                    severity=&quot;BLOCKER&quot;, engine=&quot;oracle&quot;, entity=name, rule_id=&quot;ORA-LIC-01&quot;,
+                    message=&quot;Table exceeds 100M rows requiring partitioning, but Oracle Partitioning is a paid Enterprise Edition add-on.&quot;,
+                    remediation=&quot;Upgrade budget_tier to enterprise_unlimited or implement application-level time-bucketed tables.&quot;
+                ))
+            if &quot;db2&quot; in engines:
+                findings.append(Finding(
+                    severity=&quot;OPTIMIZATION&quot;, engine=&quot;db2&quot;, entity=name, rule_id=&quot;DB2-PART-01&quot;,
+                    message=&quot;Table exceeds 100M rows. IBM Db2 supports Range Partitioning natively and Multidimensional Clustering (MDC).&quot;,
+                    remediation=&quot;Define a Range Partitioning key on the primary date/timestamp column and consider MDC for low-cardinality dimensions.&quot;
+                ))
+
+        # Rule 5: Oracle Empty String vs. NULL Trap
+        if &quot;oracle&quot; in engines:
+            nullable_strings = [c[&quot;name&quot;] for c in entity[&quot;columns&quot;] if c[&quot;canonical_type&quot;] in [&quot;STRING_VAR&quot;, &quot;STRING_FIXED&quot;] and not c[&quot;nullable&quot;]]
+            if nullable_strings:
+                findings.append(Finding(
+                    severity=&quot;WARNING&quot;, engine=&quot;oracle&quot;, entity=name, rule_id=&quot;ORA-NULL-01&quot;,
+                    message=f&quot;Oracle treats empty strings (&#x27;&#x27;) as NULL. Non-nullable columns {nullable_strings} will throw ORA-01400 on empty string inserts.&quot;,
+                    remediation=&quot;Ensure application layer coerces empty strings to a single space or sentinel value before insert.&quot;
+                ))
+
+    return findings</pre>
+      </div>
+    </section>
+
+    <section class="part" id="sql-transpilation">
+      <h2>10. Multi-Engine Physical DDL Output (SQL)</h2>
+      <p>
+        Reference output demonstrating how a single canonical <code class="inline">orders</code> entity transpiles into idiomatic, production-tuned DDL across all five target RDBMS platforms.
+      </p>
+
+      <div class="code-card">
+        <div class="code-header">
+          <div>
+            <span class="code-title">transpiled_orders_ddl.sql</span>
+            <span class="code-lang-badge">SQL (5 Dialects)</span>
+          </div>
+          <div class="code-actions">
+            <button class="btn-code" onclick="toggleWrap('code-sql', this)">Wrap Lines</button>
+            <button class="btn-code" onclick="copyCode('code-sql', this)">Copy SQL</button>
+          </div>
+        </div>
+        <pre id="code-sql" data-lang="sql">-- Canonical Type Mapping &amp; Physical DDL Comparison Across All 5 Target Engines
+-- Example Entity: &quot;orders&quot; (High-write transactional ledger with UUID_V7 PK and BOOLEAN/TIMESTAMP_TZ)
+
+-- 1. PostgreSQL (Heap-organized, native UUID &amp; BOOLEAN, HOT update fillfactor tuning)
+CREATE TABLE orders (
+    order_id UUID NOT NULL,
+    customer_id BIGINT NOT NULL,
+    total_amount NUMERIC(12, 2) NOT NULL,
+    is_fulfilled BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_orders PRIMARY KEY (order_id)
+) WITH (fillfactor = 70);
+
+-- 2. MySQL 8.0+ InnoDB (Clustered PK requires sequential UUID_V7/BINARY(16) to avoid page splits)
+CREATE TABLE orders (
+    order_id BINARY(16) NOT NULL,
+    customer_id BIGINT NOT NULL,
+    total_amount DECIMAL(12, 2) NOT NULL,
+    is_fulfilled TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (order_id)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC;
+
+-- 3. Oracle Database (Heap-organized, NUMBER(1) for boolean, RAW(16) for UUID, empty-string NULL guard)
+CREATE TABLE orders (
+    order_id RAW(16) NOT NULL,
+    customer_id NUMBER(19) NOT NULL,
+    total_amount NUMBER(12, 2) NOT NULL,
+    is_fulfilled NUMBER(1) DEFAULT 0 NOT NULL CHECK (is_fulfilled IN (0, 1)),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
+    CONSTRAINT pk_orders PRIMARY KEY (order_id)
+);
+
+-- 4. Microsoft SQL Server (Clustered index default, BIT for boolean, DATETIMEOFFSET for TZ)
+CREATE TABLE orders (
+    order_id UNIQUEIDENTIFIER NOT NULL CONSTRAINT df_orders_id DEFAULT NEWSEQUENTIALID(),
+    customer_id BIGINT NOT NULL,
+    total_amount DECIMAL(12, 2) NOT NULL,
+    is_fulfilled BIT NOT NULL CONSTRAINT df_orders_fulfilled DEFAULT 0,
+    created_at DATETIMEOFFSET(6) NOT NULL CONSTRAINT df_orders_created DEFAULT SYSDATETIMEOFFSET(),
+    CONSTRAINT pk_orders PRIMARY KEY CLUSTERED (order_id)
+);
+
+-- 5. IBM Db2 (Heap-organized with native BOOLEAN, optional Range Partitioning on created_at)
+CREATE TABLE orders (
+    order_id CHAR(16) FOR BIT DATA NOT NULL,
+    customer_id BIGINT NOT NULL,
+    total_amount DECIMAL(12, 2) NOT NULL,
+    is_fulfilled BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT TIMESTAMP,
+    CONSTRAINT pk_orders PRIMARY KEY (order_id)
+) PARTITION BY RANGE (created_at) (
+    STARTING FROM (&#x27;2026-01-01-00.00.00.000000&#x27;) ENDING AT (&#x27;2027-01-01-00.00.00.000000&#x27;) EVERY (1 MONTH)
+);</pre>
+      </div>
+    </section>
+
+    <section class="part" id="questionnaire">
+      <h2>11. Developer Elicitation Questionnaire</h2>
+      <p>
+        Use these structured prompts in your web intake form or LLM system prompt to extract concrete workload metrics from application teams and populate the Canonical JSON Schema.
+      </p>
+
+      <div class="q-grid">
+        <div class="q-box">
+          <h4>Section A: Scale &amp; Traffic Profile</h4>
+          <ol>
+            <li><strong>Initial &amp; Projected Volume:</strong> For your top 3 largest tables, roughly how many rows will exist on <strong>Day 1</strong>, at <strong>Year 1</strong>, and what is the <strong>annual growth rate</strong>?</li>
+            <li><strong>Read vs. Write Split:</strong> Is this workload mostly reading data (e.g., 90% reads / 10% writes like a catalog) or heavily writing data (e.g., 30% reads / 70% writes like IoT/logging)?</li>
+            <li><strong>Peak Throughput:</strong> During your busiest 5-minute window of the week, how many <strong>writes (inserts/updates) per second</strong> and <strong>reads per second</strong> do you expect?</li>
+            <li><strong>Row Lifecycle:</strong> Once a row is inserted, is it <strong>never updated</strong> (append-only ledger), <strong>updated occasionally</strong> (user profile), or <strong>updated constantly</strong> (live inventory/session counters)?</li>
+          </ol>
+        </div>
+
+        <div class="q-box">
+          <h4>Section B: Access Patterns &amp; SLAs</h4>
+          <ol start="5">
+            <li><strong>Top 5 Critical Queries:</strong> List the 5 most frequent queries your application will run. Specify columns in <code class="inline">WHERE</code>, columns in <code class="inline">ORDER BY</code> / <code class="inline">GROUP BY</code>, and maximum acceptable <strong>p99 latency in milliseconds</strong>.</li>
+            <li><strong>Search Requirements:</strong> Do you need fuzzy text search (<code class="inline">LIKE '%term%'</code>), JSON document querying, or strict exact-match/range lookups?</li>
+          </ol>
+        </div>
+
+        <div class="q-box">
+          <h4>Section C: Reliability, Security &amp; Licensing</h4>
+          <ol start="7">
+            <li><strong>Disaster Recovery (RPO/RTO):</strong> How many <strong>seconds/minutes of data</strong> can the business afford to lose (<strong>RPO</strong>), and how many <strong>seconds/minutes</strong> can the app be offline during failover (<strong>RTO</strong>)?</li>
+            <li><strong>Data Sensitivity:</strong> Which specific columns contain <strong>PII</strong>, financial data, or health records requiring encryption at rest, column masking, or row-level security?</li>
+            <li><strong>Commercial Licensing Constraints:</strong> Are we restricted to open-source/Standard editions, or is Enterprise licensing (e.g., Oracle Partitioning/RAC, SQL Server Enterprise, Db2 pureScale) approved for this project's budget?</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>End-to-End Execution Pipeline:</strong> (1) Prompt the LLM with the Elicitation Questionnaire to generate valid Canonical JSON &rarr; (2) Run <code class="inline">evaluate_architecture()</code> in Python to surface engine-specific blockers and optimizations &rarr; (3) Pass validated JSON into <code class="inline">SQLGlot</code> to generate target DDL scripts.
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Pure offline syntax highlighter & interactive utilities (zero external dependencies)
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function highlightJson(raw) {
+    const escaped = escapeHtml(raw);
+    return escaped.replace(
+      /("(\u[a-zA-Z0-9]4|\[^u]|[^\"])*"(\s*:)?|(true|false|null)|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      function (match) {
+        let cls = "tok-num";
+        if (/^"/.test(match)) {
+          cls = /:$/.test(match) ? "tok-key" : "tok-str";
+        } else if (/true|false|null/.test(match)) {
+          cls = "tok-kw";
+        }
+        return '<span class="' + cls + '">' + match + "</span>";
+      }
+    );
+  }
+
+  function highlightPython(raw) {
+    const escaped = escapeHtml(raw);
+    const tokenRegex = /(#.*$)|("(?:\.|[^"\])*"|'(?:\.|[^'\])*')|(from|import|class|def|return|if|elif|else|for|in|and|or|not|any|True|False|None)|(List|Dict|Any|Finding|str|int)|(\d+(?:_\d+)*)/gm;
+    return escaped.replace(tokenRegex, function (m, com, str, kw, typ, num) {
+      if (com) return '<span class="tok-com">' + com + "</span>";
+      if (str) return '<span class="tok-str">' + str + "</span>";
+      if (kw) return '<span class="tok-kw">' + kw + "</span>";
+      if (typ) return '<span class="tok-type">' + typ + "</span>";
+      if (num) return '<span class="tok-num">' + num + "</span>";
+      return m;
+    });
+  }
+
+  function highlightSql(raw) {
+    const escaped = escapeHtml(raw);
+    const tokenRegex = /(--.*$)|('(?:''|[^'])*')|(CREATE|TABLE|CONSTRAINT|PRIMARY|KEY|NOT|NULL|DEFAULT|WITH|ENGINE|ROW_FORMAT|CHECK|IN|CLUSTERED|PARTITION|BY|RANGE|STARTING|FROM|ENDING|AT|EVERY|MONTH|FOR|BIT|DATA|CURRENT|TIMESTAMP|CURRENT_TIMESTAMP|SYSTIMESTAMP|SYSDATETIMEOFFSET|NEWSEQUENTIALID|FALSE|TRUE)|(UUID|BIGINT|NUMERIC|DECIMAL|BOOLEAN|TIMESTAMPTZ|BINARY|TINYINT|TIMESTAMP|RAW|NUMBER|UNIQUEIDENTIFIER|BIT|DATETIMEOFFSET|CHAR|TIME|ZONE)|(\d+(?:\.\d+)?)/gm;
+    return escaped.replace(tokenRegex, function (m, com, str, kw, typ, num) {
+      if (com) return '<span class="tok-com">' + com + "</span>";
+      if (str) return '<span class="tok-str">' + str + "</span>";
+      if (kw) return '<span class="tok-kw">' + kw + "</span>";
+      if (typ) return '<span class="tok-type">' + typ + "</span>";
+      if (num) return '<span class="tok-num">' + num + "</span>";
+      return m;
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("pre[data-lang]").forEach(function (block) {
+      const raw = block.textContent;
+      block.dataset.raw = raw;
+      const lang = block.getAttribute("data-lang");
+      if (lang === "json") block.innerHTML = highlightJson(raw);
+      else if (lang === "python") block.innerHTML = highlightPython(raw);
+      else if (lang === "sql") block.innerHTML = highlightSql(raw);
+    });
+  });
+
+  function copyCode(elementId, btn) {
+    const el = document.getElementById(elementId);
+    const text = el.dataset.raw || el.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(function () { btn.textContent = orig; }, 1600);
+      });
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(function () { btn.textContent = orig; }, 1600);
+    }
+  }
+
+  function toggleWrap(elementId, btn) {
+    const el = document.getElementById(elementId);
+    el.classList.toggle("wrapped");
+    btn.textContent = el.classList.contains("wrapped") ? "Unwrap Lines" : "Wrap Lines";
+  }
+</script>
+
+</body>
+</html>
