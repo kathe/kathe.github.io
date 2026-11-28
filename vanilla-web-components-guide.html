@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mastering Vanilla JavaScript Web Components — Complete Guide & Live Demo</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-code: #0f172a;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-code: #e2e8f0;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-dark: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 3rem 1.5rem 2.5rem;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      max-width: 720px;
+    }
+
+    nav.toc {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin: 2rem auto;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    nav.toc h2 {
+      margin: 0 0 0.75rem;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    nav.toc ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.4rem 1.5rem;
+    }
+
+    nav.toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav.toc a:hover {
+      text-decoration: underline;
+    }
+
+    section.card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.5rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    h3 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    p {
+      margin-top: 0;
+      color: var(--text-muted);
+    }
+
+    ul, ol {
+      color: var(--text-muted);
+      padding-left: 1.4rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    li strong {
+      color: var(--text-main);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.875em;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.15em 0.35em;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--bg-code);
+      color: var(--text-code);
+      padding: 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 1rem 0;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    td {
+      color: var(--text-muted);
+    }
+
+    .live-demo-box {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.25rem 0;
+    }
+
+    .demo-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .demo-log {
+      margin-top: 1rem;
+      padding: 0.6rem 0.9rem;
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem 3rem;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <h1>Web Components with Pure Vanilla JavaScript</h1>
+      <p>A self-contained technical reference and interactive playground covering Custom Elements, Shadow DOM, vanilla state management, and browser-native unit testing.</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <nav class="toc" aria-label="Table of Contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#foundations">Core Pillars: HTML, CSS &amp; JavaScript</a></li>
+        <li><a href="#basic-example">Foundational Component (&lt;user-card&gt;)</a></li>
+        <li><a href="#vanilla-patterns">Production Vanilla JS Patterns</a></li>
+        <li><a href="#state-architecture">Multi-Component State &amp; Live Demo</a></li>
+        <li><a href="#browser-testing">Unit Testing in Real Browsers</a></li>
+      </ol>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section id="foundations" class="card">
+      <h2>1. Core Pillars: HTML, CSS &amp; JavaScript</h2>
+      <p>Web Components rely on three native browser specifications that enable reusable, encapsulated UI elements with zero external framework dependencies:</p>
+      <ul>
+        <li><strong>HTML (<code>&lt;template&gt;</code> and <code>&lt;slot&gt;</code>):</strong> Defines reusable markup structures that remain inert until cloned by JavaScript. <code>&lt;slot&gt;</code> tags act as placeholders where consumers inject light-DOM content into your component.</li>
+        <li><strong>CSS (Shadow DOM encapsulation):</strong> Styles defined inside a component's Shadow DOM are strictly scoped—external page styles do not leak in, and internal component styles do not leak out. Controlled styling hooks are exposed via CSS custom properties (<code>--var-name</code>) or <code>::part()</code>.</li>
+        <li><strong>JavaScript (Custom Elements API):</strong> A class extending <code>HTMLElement</code> manages component behavior, state, and lifecycle hooks (<code>connectedCallback</code>, <code>disconnectedCallback</code>, <code>attributeChangedCallback</code>). Tags are registered via <code>customElements.define('my-tag', MyClass)</code> and must contain a hyphen.</li>
+      </ul>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Architectural Pattern</th>
+            <th>How It Works</th>
+            <th>Best Used For</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Shadow DOM Components</strong></td>
+            <td>Renders markup inside <code>attachShadow()</code> using <code>&lt;template&gt;</code> and <code>&lt;slot&gt;</code>.</td>
+            <td>Design system primitives (buttons, modals, tooltips) needing strict CSS isolation.</td>
+          </tr>
+          <tr>
+            <td><strong>HTML Web Components (Light DOM)</strong></td>
+            <td>Wraps existing semantic HTML without Shadow DOM, enhancing it once JS loads.</td>
+            <td>Content-heavy sites, progressive enhancement, and forms that must work before JS executes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="basic-example" class="card">
+      <h2>2. Foundational Component (<code>&lt;user-card&gt;</code>)</h2>
+      <p>This example combines an inert HTML <code>&lt;template&gt;</code>, Shadow DOM style isolation, named <code>&lt;slot&gt;</code> projection, and reactive <code>observedAttributes</code>.</p>
+
+      <div class="live-demo-box">
+        <span class="demo-badge">Live Interactive Component</span>
+        <user-card role="Frontend Engineer">
+          <span slot="name">Aarav Sharma</span>
+          <span slot="bio">Building accessible, zero-dependency UI systems.</span>
+        </user-card>
+      </div>
+
+      <pre><code>const template = document.createElement('template');
+template.innerHTML = `
+  &lt;style&gt;
+    :host {
+      display: block; font-family: system-ui, sans-serif; max-width: 320px;
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;
+      background: #ffffff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    h3 { margin: 0 0 4px; font-size: 1.125rem; color: #0f172a; }
+    .badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 600;
+      color: #2563eb; background: #eff6ff; padding: 2px 8px;
+      border-radius: 999px; margin-bottom: 12px;
+    }
+    p { margin: 0 0 12px; font-size: 0.875rem; color: #475569; }
+    button {
+      background: #0f172a; color: #ffffff; border: none;
+      padding: 6px 12px; border-radius: 4px; cursor: pointer;
+    }
+  &lt;/style&gt;
+  &lt;div class="card"&gt;
+    &lt;h3&gt;&lt;slot name="name"&gt;Anonymous User&lt;/slot&gt;&lt;/h3&gt;
+    &lt;span class="badge" id="role-badge"&gt;Member&lt;/span&gt;
+    &lt;p&gt;&lt;slot name="bio"&gt;No bio provided.&lt;/slot&gt;&lt;/p&gt;
+    &lt;button id="follow-btn"&gt;Follow&lt;/button&gt;
+  &lt;/div&gt;
+`;
+
+class UserCard extends HTMLElement {
+  static get observedAttributes() { return ['role']; }
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+    this.shadowRoot.appendChild(template.content.cloneNode(true));
+    this.isFollowing = false;
+  }
+
+  connectedCallback() {
+    this.btn = this.shadowRoot.querySelector('#follow-btn');
+    this.btn.addEventListener('click', () =&gt; this.toggleFollow());
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === 'role' &amp;&amp; oldValue !== newValue) {
+      this.shadowRoot.querySelector('#role-badge').textContent = newValue;
+    }
+  }
+
+  toggleFollow() {
+    this.isFollowing = !this.isFollowing;
+    this.btn.textContent = this.isFollowing ? 'Following' : 'Follow';
+  }
+}
+
+customElements.define('user-card', UserCard);</code></pre>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="vanilla-patterns" class="card">
+      <h2>3. Production Vanilla JS Patterns</h2>
+
+      <h3>A. Property &amp; Attribute Reflection</h3>
+      <p>HTML attributes only store strings, while JS properties accept booleans, arrays, and objects. Synchronize primitive flags via getters/setters, and use plain JS setters for complex data.</p>
+      <pre><code>class ToggleSwitch extends HTMLElement {
+  static get observedAttributes() { return ['checked', 'disabled']; }
+
+  get checked() { return this.hasAttribute('checked'); }
+  set checked(val) {
+    Boolean(val) ? this.setAttribute('checked', '') : this.removeAttribute('checked');
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (name === 'checked') this.updateVisualState();
+  }
+}</code></pre>
+
+      <h3>B. Outward Communication via <code>CustomEvent</code></h3>
+      <p>Follow "props down, events up." Always set <code>bubbles: true</code> and <code>composed: true</code> so custom events cross Shadow DOM boundaries.</p>
+      <pre><code>this.dispatchEvent(new CustomEvent('toggle-change', {
+  detail: { checked: this.checked },
+  bubbles: true,
+  composed: true
+}));</code></pre>
+
+      <h3>C. Zero-Leak Lifecycle Cleanup with <code>AbortController</code></h3>
+      <p>Pass an <code>AbortSignal</code> to all event listeners in <code>connectedCallback</code> and call <code>abort()</code> in <code>disconnectedCallback</code>.</p>
+      <pre><code>connectedCallback() {
+  this._abort = new AbortController();
+  const { signal } = this._abort;
+  document.addEventListener('click', (e) =&gt; this._onOutsideClick(e), { signal });
+  window.addEventListener('keydown', (e) =&gt; this._onEscape(e), { signal });
+}
+
+disconnectedCallback() {
+  this._abort?.abort();
+}</code></pre>
+
+      <h3>D. Constructable Stylesheets &amp; Styling Hooks</h3>
+      <p>Parse CSS once per module with <code>new CSSStyleSheet()</code> and share it across every component instance via <code>shadowRoot.adoptedStyleSheets</code>. Expose styling hooks through CSS variables and <code>part="..."</code> attributes.</p>
+      <pre><code>const sheet = new CSSStyleSheet();
+sheet.replaceSync(`:host { display: inline-block; --accent: #2563eb; }`);
+
+// Inside constructor:
+this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [sheet];</code></pre>
+
+      <h3>E. Native Form Participation (<code>ElementInternals</code>)</h3>
+      <p>Enable custom form controls to submit values and participate in native constraint validation:</p>
+      <pre><code>class CustomInput extends HTMLElement {
+  static formAssociated = true;
+  constructor() {
+    super();
+    this.internals = this.attachInternals();
+  }
+  updateValue(val) {
+    this.internals.setFormValue(val);
+    this.internals.setValidity(val ? {} : { valueMissing: true }, 'Required field');
+  }
+}</code></pre>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="state-architecture" class="card">
+      <h2>4. Multi-Component State Management &amp; Live Demo</h2>
+      <p>Combine native <code>EventTarget</code> with a JavaScript <code>Proxy</code> to create a lightweight reactive store. Multiple decoupled components subscribe to state changes and clean up automatically via <code>AbortController</code>.</p>
+
+      <div class="live-demo-box">
+        <span class="demo-badge">Live Multi-Component Store Demo</span>
+        <p style="font-size: 0.875rem; margin-bottom: 0.75rem;">
+          <code>&lt;task-filter&gt;</code> and <code>&lt;task-list&gt;</code> communicate exclusively through <code>taskStore</code>:
+        </p>
+        <task-filter></task-filter>
+        <task-list id="demo-task-list"></task-list>
+        <div class="demo-log" id="event-log">Event Log: Interact with the filter buttons or checkboxes above...</div>
+      </div>
+
+      <h3><code>store.js</code></h3>
+      <pre><code>export class Store extends EventTarget {
+  #state;
+
+  constructor(initialState = {}) {
+    super();
+    this.#state = new Proxy(initialState, {
+      set: (target, prop, value) =&gt; {
+        if (target[prop] === value) return true;
+        target[prop] = value;
+        this.dispatchEvent(new CustomEvent('state-change', {
+          detail: { prop, value, state: this.state }
+        }));
+        return true;
+      }
+    });
+  }
+
+  get state() {
+    return structuredClone(this.#state);
+  }
+
+  setState(partialState) {
+    Object.assign(this.#state, partialState);
+  }
+}
+
+export const taskStore = new Store({
+  tasks: [
+    { id: 1, title: 'Set up reactive EventTarget store', done: true },
+    { id: 2, title: 'Share Constructable Stylesheets', done: true },
+    { id: 3, title: 'Write real-browser unit tests', done: false }
+  ],
+  filter: 'all'
+});</code></pre>
+
+      <h3><code>task-components.js</code></h3>
+      <pre><code>import { taskStore } from './store.js';
+
+const sharedStyles = new CSSStyleSheet();
+sharedStyles.replaceSync(`
+  :host { display: block; font-family: system-ui, sans-serif; }
+  button {
+    padding: 6px 12px; border: 1px solid #cbd5e1; background: #fff;
+    border-radius: 6px; cursor: pointer; font-size: 0.875rem; margin-right: 4px;
+  }
+  button[aria-pressed="true"] {
+    background: #0f172a; color: #fff; border-color: #0f172a;
+  }
+  ul { list-style: none; padding: 0; margin: 12px 0 0; }
+  li {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 0; border-bottom: 1px solid #e2e8f0;
+  }
+  .done { text-decoration: line-through; color: #64748b; }
+`);
+
+export class TaskFilter extends HTMLElement {
+  #abort;
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [sharedStyles];
+    this.shadowRoot.innerHTML = `
+      &lt;div role="group" aria-label="Filter tasks"&gt;
+        &lt;button data-filter="all" aria-pressed="true"&gt;All&lt;/button&gt;
+        &lt;button data-filter="active" aria-pressed="false"&gt;Active&lt;/button&gt;
+        &lt;button data-filter="done" aria-pressed="false"&gt;Completed&lt;/button&gt;
+      &lt;/div&gt;
+    `;
+  }
+  connectedCallback() {
+    this.#abort = new AbortController();
+    const { signal } = this.#abort;
+    this.shadowRoot.addEventListener('click', (e) =&gt; {
+      const btn = e.target.closest('button[data-filter]');
+      if (btn) taskStore.setState({ filter: btn.dataset.filter });
+    }, { signal });
+    taskStore.addEventListener('state-change', () =&gt; this.#syncButtons(), { signal });
+    this.#syncButtons();
+  }
+  disconnectedCallback() { this.#abort?.abort(); }
+  #syncButtons() {
+    const current = taskStore.state.filter;
+    this.shadowRoot.querySelectorAll('button').forEach((btn) =&gt; {
+      btn.setAttribute('aria-pressed', String(btn.dataset.filter === current));
+    });
+  }
+}
+
+export class TaskList extends HTMLElement {
+  #abort;
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [sharedStyles];
+    this.shadowRoot.innerHTML = `&lt;ul part="list"&gt;&lt;/ul&gt;`;
+  }
+  connectedCallback() {
+    this.#abort = new AbortController();
+    const { signal } = this.#abort;
+    this.shadowRoot.addEventListener('change', (e) =&gt; {
+      if (e.target.matches('input[type="checkbox"]')) {
+        this.#toggleTask(Number(e.target.dataset.id));
+      }
+    }, { signal });
+    taskStore.addEventListener('state-change', () =&gt; this.#render(), { signal });
+    this.#render();
+  }
+  disconnectedCallback() { this.#abort?.abort(); }
+  #toggleTask(id) {
+    const updated = taskStore.state.tasks.map((t) =&gt;
+      t.id === id ? { ...t, done: !t.done } : t
+    );
+    taskStore.setState({ tasks: updated });
+    this.dispatchEvent(new CustomEvent('task-toggled', {
+      detail: { id }, bubbles: true, composed: true
+    }));
+  }
+  #render() {
+    const { tasks, filter } = taskStore.state;
+    const visible = tasks.filter((t) =&gt;
+      filter === 'all' ? true : filter === 'done' ? t.done : !t.done
+    );
+    this.shadowRoot.querySelector('ul').innerHTML = visible.map((t) =&gt; `
+      &lt;li&gt;
+        &lt;input type="checkbox" id="t-${t.id}" data-id="${t.id}" ${t.done ? 'checked' : ''}&gt;
+        &lt;label for="t-${t.id}" class="${t.done ? 'done' : ''}"&gt;${this.#escape(t.title)}&lt;/label&gt;
+      &lt;/li&gt;
+    `).join('');
+  }
+  #escape(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+}
+
+customElements.define('task-filter', TaskFilter);
+customElements.define('task-list', TaskList);</code></pre>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="browser-testing" class="card">
+      <h2>5. Unit Testing Vanilla Web Components in Real Browsers</h2>
+      <p>Use <strong><code>@web/test-runner</code></strong> with Playwright and <code>@open-wc/testing</code> to run native ES module tests directly inside real Chromium, Firefox, and WebKit engines rather than Node-based DOM emulators.</p>
+
+      <h3>Installation</h3>
+      <pre><code>npm install -D @web/test-runner @web/test-runner-playwright @open-wc/testing</code></pre>
+
+      <h3>Test Suite (<code>task-components.test.js</code>)</h3>
+      <pre><code>import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { taskStore } from './store.js';
+import './task-components.js';
+
+describe('Task Components Integration', () =&gt; {
+  beforeEach(() =&gt; {
+    taskStore.setState({
+      tasks: [
+        { id: 1, title: 'Task A', done: false },
+        { id: 2, title: 'Task B', done: true }
+      ],
+      filter: 'all'
+    });
+  });
+
+  it('filters displayed tasks when filter buttons are clicked', async () =&gt; {
+    const el = await fixture(html`
+      &lt;div&gt;
+        &lt;task-filter&gt;&lt;/task-filter&gt;
+        &lt;task-list&gt;&lt;/task-list&gt;
+      &lt;/div&gt;
+    `);
+
+    const filterEl = el.querySelector('task-filter');
+    const listEl = el.querySelector('task-list');
+
+    const activeBtn = filterEl.shadowRoot.querySelector('[data-filter="active"]');
+    activeBtn.click();
+
+    expect(activeBtn.getAttribute('aria-pressed')).to.equal('true');
+    const items = listEl.shadowRoot.querySelectorAll('li');
+    expect(items.length).to.equal(1);
+    expect(items[0].textContent.trim()).to.equal('Task A');
+  });
+
+  it('emits composed task-toggled event when checkbox changes', async () =&gt; {
+    const listEl = await fixture(html`&lt;task-list&gt;&lt;/task-list&gt;`);
+    const checkbox = listEl.shadowRoot.querySelector('input[type="checkbox"]');
+
+    setTimeout(() =&gt; checkbox.click());
+    const { detail } = await oneEvent(listEl, 'task-toggled');
+
+    expect(detail.id).to.equal(1);
+    expect(taskStore.state.tasks[0].done).to.be.true;
+  });
+
+  it('passes automated accessibility checks', async () =&gt; {
+    const listEl = await fixture(html`&lt;task-list&gt;&lt;/task-list&gt;`);
+    await expect(listEl).to.be.accessible();
+  });
+});</code></pre>
+
+      <h3>Best Practices</h3>
+      <ul>
+        <li><strong>Automatic fixture teardown:</strong> <code>fixture()</code> removes elements after each test so <code>disconnectedCallback()</code> runs and aborts listeners.</li>
+        <li><strong>Test public contracts:</strong> Query inside <code>shadowRoot</code> via ARIA roles and semantic tags instead of private fields.</li>
+        <li><strong>Cross-engine coverage:</strong> Run tests against both Chromium and WebKit via Playwright to catch Safari Shadow DOM or <code>ElementInternals</code> differences early.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    Self-contained Vanilla Web Components Reference &bull; Built with native HTML, CSS, and ES Modules
+  </footer>
+
+  <!-- LIVE EXECUTABLE WEB COMPONENTS FOR THIS DOCUMENT -->
+  <script type="module">
+    // 1. UserCard Component
+    const userTemplate = document.createElement('template');
+    userTemplate.innerHTML = `
+      <style>
+        :host {
+          display: block; font-family: system-ui, sans-serif; max-width: 320px;
+          border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;
+          background: #ffffff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        h3 { margin: 0 0 4px; font-size: 1.125rem; color: #0f172a; }
+        .badge {
+          display: inline-block; font-size: 0.75rem; font-weight: 600;
+          color: #2563eb; background: #eff6ff; padding: 2px 8px;
+          border-radius: 999px; margin-bottom: 12px;
+        }
+        p { margin: 0 0 12px; font-size: 0.875rem; color: #475569; }
+        button {
+          background: #0f172a; color: #ffffff; border: none;
+          padding: 6px 12px; border-radius: 4px; cursor: pointer;
+        }
+        button:hover { background: #1e293b; }
+      </style>
+      <div class="card">
+        <h3><slot name="name">Anonymous User</slot></h3>
+        <span class="badge" id="role-badge">Member</span>
+        <p><slot name="bio">No bio provided.</slot></p>
+        <button id="follow-btn">Follow</button>
+      </div>
+    `;
+
+    class UserCard extends HTMLElement {
+      static get observedAttributes() { return ['role']; }
+      constructor() {
+        super();
+        this.attachShadow({ mode: 'open' });
+        this.shadowRoot.appendChild(userTemplate.content.cloneNode(true));
+        this.isFollowing = false;
+      }
+      connectedCallback() {
+        this.btn = this.shadowRoot.querySelector('#follow-btn');
+        this.btn.addEventListener('click', () => this.toggleFollow());
+      }
+      attributeChangedCallback(name, oldValue, newValue) {
+        if (name === 'role' && oldValue !== newValue) {
+          this.shadowRoot.querySelector('#role-badge').textContent = newValue;
+        }
+      }
+      toggleFollow() {
+        this.isFollowing = !this.isFollowing;
+        this.btn.textContent = this.isFollowing ? 'Following' : 'Follow';
+      }
+    }
+    customElements.define('user-card', UserCard);
+
+    // 2. Reactive Store
+    class Store extends EventTarget {
+      #state;
+      constructor(initialState = {}) {
+        super();
+        this.#state = new Proxy(initialState, {
+          set: (target, prop, value) => {
+            if (target[prop] === value) return true;
+            target[prop] = value;
+            this.dispatchEvent(new CustomEvent('state-change', {
+              detail: { prop, value, state: this.state }
+            }));
+            return true;
+          }
+        });
+      }
+      get state() { return structuredClone(this.#state); }
+      setState(partialState) { Object.assign(this.#state, partialState); }
+    }
+
+    const taskStore = new Store({
+      tasks: [
+        { id: 1, title: 'Set up reactive EventTarget store', done: true },
+        { id: 2, title: 'Share Constructable Stylesheets', done: true },
+        { id: 3, title: 'Write real-browser unit tests', done: false }
+      ],
+      filter: 'all'
+    });
+
+    // 3. TaskFilter & TaskList Components
+    const sharedStyles = new CSSStyleSheet();
+    sharedStyles.replaceSync(`
+      :host { display: block; font-family: system-ui, sans-serif; }
+      button {
+        padding: 6px 12px; border: 1px solid #cbd5e1; background: #fff;
+        border-radius: 6px; cursor: pointer; font-size: 0.875rem; margin-right: 4px;
+      }
+      button[aria-pressed="true"] {
+        background: #0f172a; color: #fff; border-color: #0f172a;
+      }
+      ul { list-style: none; padding: 0; margin: 12px 0 0; }
+      li {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 0; border-bottom: 1px solid #e2e8f0;
+      }
+      .done { text-decoration: line-through; color: #64748b; }
+    `);
+
+    class TaskFilter extends HTMLElement {
+      #abort;
+      constructor() {
+        super();
+        this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [sharedStyles];
+        this.shadowRoot.innerHTML = `
+          <div role="group" aria-label="Filter tasks">
+            <button data-filter="all" aria-pressed="true">All</button>
+            <button data-filter="active" aria-pressed="false">Active</button>
+            <button data-filter="done" aria-pressed="false">Completed</button>
+          </div>
+        `;
+      }
+      connectedCallback() {
+        this.#abort = new AbortController();
+        const { signal } = this.#abort;
+        this.shadowRoot.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-filter]');
+          if (btn) taskStore.setState({ filter: btn.dataset.filter });
+        }, { signal });
+        taskStore.addEventListener('state-change', () => this.#syncButtons(), { signal });
+        this.#syncButtons();
+      }
+      disconnectedCallback() { this.#abort?.abort(); }
+      #syncButtons() {
+        const current = taskStore.state.filter;
+        this.shadowRoot.querySelectorAll('button').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.filter === current));
+        });
+      }
+    }
+
+    class TaskList extends HTMLElement {
+      #abort;
+      constructor() {
+        super();
+        this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [sharedStyles];
+        this.shadowRoot.innerHTML = `<ul part="list"></ul>`;
+      }
+      connectedCallback() {
+        this.#abort = new AbortController();
+        const { signal } = this.#abort;
+        this.shadowRoot.addEventListener('change', (e) => {
+          if (e.target.matches('input[type="checkbox"]')) {
+            this.#toggleTask(Number(e.target.dataset.id));
+          }
+        }, { signal });
+        taskStore.addEventListener('state-change', () => this.#render(), { signal });
+        this.#render();
+      }
+      disconnectedCallback() { this.#abort?.abort(); }
+      #toggleTask(id) {
+        const updated = taskStore.state.tasks.map((t) =>
+          t.id === id ? { ...t, done: !t.done } : t
+        );
+        taskStore.setState({ tasks: updated });
+        this.dispatchEvent(new CustomEvent('task-toggled', {
+          detail: { id }, bubbles: true, composed: true
+        }));
+      }
+      #render() {
+        const { tasks, filter } = taskStore.state;
+        const visible = tasks.filter((t) =>
+          filter === 'all' ? true : filter === 'done' ? t.done : !t.done
+        );
+        this.shadowRoot.querySelector('ul').innerHTML = visible.map((t) => `
+          <li>
+            <input type="checkbox" id="t-${t.id}" data-id="${t.id}" ${t.done ? 'checked' : ''}>
+            <label for="t-${t.id}" class="${t.done ? 'done' : ''}">${this.#escape(t.title)}</label>
+          </li>
+        `).join('');
+      }
+      #escape(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+    }
+
+    customElements.define('task-filter', TaskFilter);
+    customElements.define('task-list', TaskList);
+
+    // Event log listener for live demo feedback
+    const logEl = document.getElementById('event-log');
+    taskStore.addEventListener('state-change', (e) => {
+      logEl.textContent = `Store state-change → prop: "${e.detail.prop}", value: ${JSON.stringify(e.detail.value)}`;
+    });
+    document.getElementById('demo-task-list').addEventListener('task-toggled', (e) => {
+      logEl.textContent = `CustomEvent "task-toggled" bubbled from <task-list> (detail.id = ${e.detail.id})`;
+    });
+  </script>
+</body>
+</html>
